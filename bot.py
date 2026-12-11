@@ -64,7 +64,7 @@ def convert(pdf_path, tmp, progress=None):
         key.update({str(k).strip(): v for k, v in (data.get('answer_key') or {}).items()})
         for j, q in enumerate(data.get('questions') or []):
             q['qimg'] = crop(img, q.get('q_img'), tmp, f'p{pi}_{j}_q.png')
-            q['oimgs'] = [crop(img, b, tmp, f'p{pi}_{j}_o{k}.png') for k, b in enumerate((q.get('opt_img') or [None] * 4)[:4])]
+            q['oimgs'] = [crop(img, b, tmp, f'p{pi}_{j}_o{k}.png') for k, b in enumerate(((q.get('opt_img') or []) + [None] * 4)[:4])]
             q['page'] = pi + 1
             if q.get('partial') and Qs and str(Qs[-1].get('num')) == str(q.get('num')):
                 prev = Qs[-1]  # merge split question
@@ -75,6 +75,7 @@ def convert(pdf_path, tmp, progress=None):
     for q in Qs:
         if not q.get('ans'): q['ans'] = key.get(str(q.get('num')).strip(), '')
         opts = (q.get('opts') or []) + [''] * 4; q['opts'] = opts[:4]
+        q['oimgs'] = ((q.get('oimgs') or []) + [None] * 4)[:4]
         if q['ans'] not in ('A', 'B', 'C', 'D'): doubts.append(f"Q{q.get('num')} (page {q['page']}): answer nahi mila")
         elif q.get('doubt'): doubts.append(f"Q{q.get('num')} (page {q['page']}): {q['doubt']}")
     return Qs, doubts
